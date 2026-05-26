@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>NASS Media | Eid Frame Generator - Auto Load frame.png</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a3a2e 0%, #0e2a22 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', system-ui, sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef8;
+            border-radius: 2rem;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.35);
+            overflow: hidden;
+        }
+
+        .flex-layout {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .controls-panel {
+            flex: 1.2;
+            background: #fdf9ef;
+            padding: 32px 28px;
+            border-right: 2px solid #ecdca8;
+        }
+
+        .preview-panel {
+            flex: 1.5;
+            background: #eef2ec;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+        }
+
+        @media (max-width: 780px) {
+            .flex-layout {
+                flex-direction: column;
+            }
+            .controls-panel {
+                border-right: none;
+                border-bottom: 2px solid #ecdca8;
+            }
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            color: #b28a34;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            border-left: 6px solid #d4af37;
+            padding-left: 20px;
+            margin-bottom: 6px;
+        }
+
+        .sub {
+            color: #5b6e5a;
+            margin-bottom: 32px;
+            padding-left: 26px;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .upload-card {
+            background: #f5efe2;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin-bottom: 30px;
+            border: 1px solid #e8dcbe;
+        }
+
+        .upload-label {
+            font-weight: 700;
+            color: #7b6236;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        .fake-btn {
+            background: #e2cfaa;
+            padding: 10px 18px;
+            border-radius: 60px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #3b311c;
+            display: inline-block;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+
+        .fake-btn:hover {
+            background: #d4bc86;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            background: #e7deca;
+            border-radius: 60px;
+            padding: 6px 14px;
+            margin-top: 12px;
+            display: inline-block;
+            color: #5c523a;
+        }
+
+        .frame-status {
+            background: #c8e0b0;
+            color: #2d4a2a;
+            font-weight: bold;
+        }
+
+        .photo-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 14px;
+            background: #e3d9c4;
+            border-radius: 56px;
+            padding: 6px 18px 6px 8px;
+            width: fit-content;
+        }
+
+        .mini-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #beaa7a;
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #d4af37;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 700;
+            color: #3e5a46;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            padding: 14px 20px;
+            border: 2px solid #e2d8c0;
+            border-radius: 60px;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: #d4af37;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-gold {
+            background: #b6842e;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: white;
+            width: 100%;
+            margin-top: 28px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-gold:hover {
+            background: #9a6f2a;
+            transform: translateY(-2px);
+        }
+
+        .canvas-wrapper {
+            background: #fffcf0;
+            border-radius: 32px;
+            padding: 16px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            display: block;
+            margin: 0 auto;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+        }
+
+        .info-note {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            background: #e2dbc8;
+            border-radius: 48px;
+            padding: 8px 20px;
+            text-align: center;
+            color: #466b5a;
+        }
+
+        .frame-alert {
+            background: #d4e0c0;
+            border-radius: 24px;
+            padding: 10px 16px;
+            margin-bottom: 18px;
+            font-size: 0.8rem;
+            color: #3a6328;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #b6842e;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-msg {
+            background: #4caf50;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="flex-layout">
+        <!-- LEFT: Controls -->
+        <div class="controls-panel">
+            <h2>📸 Eid Al‑Adha Frame Studio</h2>
+            <div class="sub">Fixed frame.png · Add your portrait & details</div>
+
+            <!-- Frame auto-loaded notification -->
+            <div class="frame-alert" id="frameAlert">
+                <span class="loading-spinner"></span> Loading frame.png...
+            </div>
+
+            <!-- 1. Upload Photo -->
+            <div class="upload-card">
+                <div class="upload-label">👤 STEP 1: UPLOAD PORTRAIT PHOTO</div>
+                <div class="fake-btn" id="uploadPhotoTrigger">📁 Choose Photo (JPG/PNG)</div>
+                <input type="file" id="photoInput" accept="image/jpeg, image/png, image/webp">
+                <div id="photoPreviewBlock" class="photo-preview-row" style="display: none;">
+                    <div class="mini-avatar" id="miniAvatarPreview"></div>
+                    <span id="photoFileName" style="font-size:0.8rem;">photo selected</span>
+                </div>
+                <div id="photoStatus" class="status-badge">✨ No photo uploaded — placeholder shown</div>
+            </div>
+
+            <!-- 2. Text fields -->
+            <div class="input-group">
+                <label>✍️ FULL NAME</label>
+                <input type="text" id="fullName" placeholder="e.g. MUHAMMAD SAGHEER" value="FIRSTNAME LASTNAME">
+            </div>
+
+            <div class="input-group">
+                <label>⭐ POSITION / RANK</label>
+                <input type="text" id="rankPosition" placeholder="e.g. Director / CEO" value="POSITION / RANK">
+            </div>
+
+            <div class="input-group">
+                <label>🏛️ INSTITUTION | DEPT | AGENCY</label>
+                <input type="text" id="workplace" placeholder="e.g. NASS MEDIA | COMMUNICATIONS" value="INSTITUTION | DEPT | AGENCY">
+            </div>
+
+            <button class="btn-gold" id="downloadBtn">⬇️ DOWNLOAD FINAL BANNER (PNG)</button>
+            <div id="downloadSuccessMsg" class="success-msg">✅ Download started! Check your downloads folder.</div>
+            <div class="info-note">
+                💡 The photo will be automatically fitted & centered inside the frame's dedicated area.<br>
+                Text overlays match the original design layout.
+            </div>
+        </div>
+
+        <!-- RIGHT: Live Preview -->
+        <div class="preview-panel">
+            <div class="canvas-wrapper">
+                <canvas id="bannerCanvas" width="800" height="1200" style="width:100%; height:auto; max-width:550px; border-radius: 20px;"></canvas>
+            </div>
+            <div class="info-note" style="margin-top: 18px;">
+                🔄 Real-time preview — your photo + name updates instantly
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // CANVAS SETUP
+        const canvas = document.getElementById('bannerCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 800;
+        canvas.height = 1200;
+
+        // DOM Elements
+        const photoInput = document.getElementById('photoInput');
+        const uploadTrigger = document.getElementById('uploadPhotoTrigger');
+        const photoPreviewBlock = document.getElementById('photoPreviewBlock');
+        const miniAvatar = document.getElementById('miniAvatarPreview');
+        const photoFileNameSpan = document.getElementById('photoFileName');
+        const photoStatusDiv = document.getElementById('photoStatus');
+        const frameAlertDiv = document.getElementById('frameAlert');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const downloadSuccessMsg = document.getElementById('downloadSuccessMsg');
+        
+        const fullNameInput = document.getElementById('fullName');
+        const rankInput = document.getElementById('rankPosition');
+        const workplaceInput = document.getElementById('workplace');
+
+        // STATE
+        let userPortraitImage = null;
+        let fixedFrameImage = null;
+        let frameLoaded = false;
+        
+        // PHOTO AREA COORDINATES (adjust these to match your frame.png)
+        const PHOTO_AREA = {
+            x: 195,
+            y: 310,
+            w: 410,
+            h: 505
+        };
+        
+        // Text positions
+        const TEXT_POS = {
+            nameY: 875,
+            positionY: 915,
+            workplaceY: 955,
+            dateY: 1003
+        };
+        
+        // Function to load frame.png
+        function autoLoadFrame() {
+            const frameImg = new Image();
+            
+            frameImg.onload = () => {
+                fixedFrameImage = frameImg;
+                frameLoaded = true;
+                frameAlertDiv.innerHTML = '✅ Frame loaded successfully! (frame.png)';
+                frameAlertDiv.style.background = "#c8e0b0";
+                frameAlertDiv.style.color = "#2d4a2a";
+                renderCompleteBanner();
+            };
+            
+            frameImg.onerror = () => {
+                frameAlertDiv.innerHTML = '❌ Error: frame.png not found.<br>Please make sure "frame.png" is in the same folder as this HTML file.';
+                frameAlertDiv.style.background = "#f8d7da";
+                frameAlertDiv.style.color = "#721c24";
+                renderErrorOnCanvas();
+            };
+            
+            // Load from same folder
+            frameImg.src = "frame.png";
+        }
+        
+        function renderErrorOnCanvas() {
+            ctx.fillStyle = "#1e2f2a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#d4af37";
+            ctx.font = "bold 24px 'Segoe UI'";
+            ctx.textAlign = "center";
+            ctx.fillText("frame.png not found!", canvas.width/2, canvas.height/2 - 40);
+            ctx.font = "16px 'Segoe UI'";
+            ctx.fillStyle = "#f0e2b6";
+            ctx.fillText("Please place 'frame.png' in the same folder", canvas.width/2, canvas.height/2 + 20);
+            ctx.fillText("as this HTML file and refresh", canvas.width/2, canvas.height/2 + 55);
+        }
+        
+        // MAIN RENDER FUNCTION
+        function renderCompleteBanner() {
+            if (!ctx) return;
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw frame
+            if (frameLoaded && fixedFrameImage && fixedFrameImage.complete) {
+                ctx.drawImage(fixedFrameImage, 0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = "#1e2f2a";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#d4af37";
+                ctx.font = "bold 24px 'Segoe UI'";
+                ctx.textAlign = "center";
+                ctx.fillText("Loading frame.png...", canvas.width/2, canvas.height/2);
+                return;
+            }
+            
+            // Draw user photo if exists
+            if (userPortraitImage && userPortraitImage.complete) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(PHOTO_AREA.x, PHOTO_AREA.y, PHOTO_AREA.w, PHOTO_AREA.h);
+                ctx.clip();
+                
+                const imgRatio = userPortraitImage.width / userPortraitImage.height;
+                const targetRatio = PHOTO_AREA.w / PHOTO_AREA.h;
+                let drawW, drawH, drawX, drawY;
+                
+                if (imgRatio > targetRatio) {
+                    drawH = PHOTO_AREA.h;
+                    drawW = drawH * imgRatio;
+                    drawX = PHOTO_AREA.x - (drawW - PHOTO_AREA.w) / 2;
+                    drawY = PHOTO_AREA.y;
+                } else {
+                    drawW = PHOTO_AREA.w;
+                    drawH = drawW / imgRatio;
+                    drawX = PHOTO_AREA.x;
+                    drawY = PHOTO_AREA.y - (drawH - PHOTO_AREA.h) / 2;
+                }
+                
+                ctx.drawImage(userPortraitImage, drawX, drawY, drawW, drawH);
+                ctx.restore();
+                
+                // Golden border
+                ctx.strokeStyle = "#e6c472";
+                ctx.lineWidth = 3;
+                ctx.strokeRect(PHOTO_AREA.x, PHOTO_AREA.y, PHOTO_AREA.w, PHOTO_AREA.h);
+            } else {
+                // Placeholder
+                ctx.fillStyle = "rgba(225, 230, 223, 0.7)";
+                ctx.fillRect(PHOTO_AREA.x, PHOTO_AREA.y, PHOTO_AREA.w, PHOTO_AREA.h);
+                ctx.fillStyle = "#9a8a62";
+                ctx.font = "bold 20px 'Segoe UI'";
+                ctx.textAlign = "center";
+                ctx.fillText("📷 Your Portrait", PHOTO_AREA.x + PHOTO_AREA.w/2, PHOTO_AREA.y + PHOTO_AREA.h/2);
+                ctx.font = "14px 'Segoe UI'";
+                ctx.fillText("(Upload photo)", PHOTO_AREA.x + PHOTO_AREA.w/2, PHOTO_AREA.y + PHOTO_AREA.h/2 + 32);
+            }
+            
+            // Draw text overlays
+            ctx.textAlign = "center";
+            ctx.shadowBlur = 0;
+            
+            // Full Name
+            let displayName = fullNameInput.value.trim() === "" ? "FIRSTNAME LASTNAME" : fullNameInput.value.toUpperCase();
+            ctx.font = "bold 34px 'Segoe UI', 'Poppins', 'Roboto'";
+            ctx.fillStyle = "#1a3129";
+            ctx.fillText(displayName, canvas.width/2, TEXT_POS.nameY);
+            
+            // Position / Rank
+            let displayRank = rankInput.value.trim() === "" ? "POSITION / RANK" : rankInput.value.toUpperCase();
+            ctx.font = "600 23px 'Segoe UI', 'Poppins'";
+            ctx.fillStyle = "#4c3a28";
+            ctx.fillText(displayRank, canvas.width/2, TEXT_POS.positionY);
+            
+            // Institution
+            let displayWork = workplaceInput.value.trim() === "" ? "INSTITUTION | DEPT | AGENCY" : workplaceInput.value.toUpperCase();
+            ctx.font = "500 19px 'Segoe UI'";
+            ctx.fillStyle = "#7a5e39";
+            ctx.fillText(displayWork, canvas.width/2, TEXT_POS.workplaceY);
+            
+            // Current Date
+            const today = new Date();
+            const formattedDate = today.toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase();
+            ctx.font = "bold 17px 'Segoe UI'";
+            ctx.fillStyle = "#b37b2e";
+            ctx.fillText(formattedDate, canvas.width/2, TEXT_POS.dateY);
+        }
+        
+        // Handle Photo Upload
+        function handlePhotoUpload(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    userPortraitImage = img;
+                    if (photoPreviewBlock) {
+                        photoPreviewBlock.style.display = "flex";
+                        miniAvatar.style.backgroundImage = `url(${e.target.result})`;
+                        miniAvatar.style.backgroundSize = "cover";
+                        miniAvatar.style.backgroundPosition = "center";
+                        miniAvatar.innerText = "";
+                        photoFileNameSpan.innerText = file.name.length > 28 ? file.name.slice(0,24)+"..." : file.name;
+                        photoStatusDiv.innerHTML = "✅ Portrait loaded — perfectly fitted inside frame area";
+                    }
+                    renderCompleteBanner();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        photoInput.addEventListener('change', (event) => {
+            if (event.target.files && event.target.files[0]) {
+                handlePhotoUpload(event.target.files[0]);
+            } else {
+                userPortraitImage = null;
+                photoPreviewBlock.style.display = "none";
+                photoStatusDiv.innerHTML = "✨ No photo uploaded — placeholder shown";
+                renderCompleteBanner();
+            }
+        });
+        
+        uploadTrigger.addEventListener('click', () => {
+            photoInput.click();
+        });
+        
+        // Text update listeners
+        function textChanged() {
+            if (frameLoaded) renderCompleteBanner();
+        }
+        fullNameInput.addEventListener('input', textChanged);
+        rankInput.addEventListener('input', textChanged);
+        workplaceInput.addEventListener('input', textChanged);
+        
+        // DOWNLOAD FUNCTION - FIXED
+        function downloadBanner() {
+            if (!frameLoaded) {
+                alert("Please wait for frame.png to load completely.");
+                return;
+            }
+            
+            try {
+                // Force a fresh render before download
+                renderCompleteBanner();
+                
+                // Convert canvas to data URL
+                const dataURL = canvas.toDataURL('image/png');
+                
+                // Create download link
+                const link = document.createElement('a');
+                const fileName = (fullNameInput.value.trim() !== "") 
+                    ? fullNameInput.value.trim().replace(/\s+/g, '_') 
+                    : "Eid_Banner";
+                link.download = `Eid_Frame_${fileName}.png`;
+                link.href = dataURL;
+                
+                // Trigger download
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                // Show success message
+                downloadSuccessMsg.style.display = "block";
+                setTimeout(() => {
+                    downloadSuccessMsg.style.display = "none";
+                }, 3000);
+                
+            } catch(err) {
+                console.error("Download error:", err);
+                alert("Error generating image. Please try again.");
+            }
+        }
+        
+        downloadBtn.addEventListener('click', downloadBanner);
+        
+        // Initialize
+        autoLoadFrame();
+    })();
+</script>
+</body>
+</html>
